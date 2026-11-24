@@ -21,6 +21,7 @@
   };
 
   let data = structuredClone(defaults);
+  let theme = 'light';
   let view = 'home';
   let loading = true;
   let error = '';
@@ -70,6 +71,11 @@
   $: todayBlocks = data.blocks.filter(b => b.date === localDate(new Date())).sort((a, b) => a.start.localeCompare(b.start));
   $: upcomingBlock = data.blocks.filter(b => b.status === 'planned' && b.date >= localDate(new Date())).sort((a, b) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`))[0];
   $: completion = pct(data.metrics.studied_minutes, data.metrics.planned_minutes);
+  $: focusScores = data.sessions.map(session => session.focus).filter(score => score > 0);
+  $: averageFocus = focusScores.length ? (focusScores.reduce((sum, score) => sum + score, 0) / focusScores.length).toFixed(1) : '—';
+  $: focusFill = focusScores.length ? Number(averageFocus) * 20 : 0;
+  $: totalBlocks = data.metrics.done_blocks + data.metrics.pending_blocks + data.metrics.postponed_blocks;
+  $: blockCompletion = pct(data.metrics.done_blocks, totalBlocks);
   $: weekDays = Array.from({ length: 7 }, (_, i) => {
     const day = dateFor(i); const key = localDate(day);
     return { date: day, key, blocks: data.blocks.filter(b => b.date === key).sort((a, b) => a.start.localeCompare(b.start)), sessions: data.sessions.filter(s => s.date === key) };
@@ -77,7 +83,19 @@
   $: recentSessions = [...data.sessions].sort((a, b) => `${b.date}${b.start}`.localeCompare(`${a.date}${a.start}`));
   $: subjectsSorted = [...data.subjects].sort((a, b) => (data.metrics.by_subject[b.name] || 0) - (data.metrics.by_subject[a.name] || 0));
 
-  onMount(() => refresh());
+  onMount(() => {
+    theme = localStorage.getItem('saas-theme') === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b1020' : '#f7f6fb');
+    refresh();
+  });
+
+  function toggleTheme() {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('saas-theme', theme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b1020' : '#f7f6fb');
+  }
 
   async function request(path, options = {}) {
     const response = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
@@ -215,6 +233,7 @@
       {#each navItems as item}
         <button class:active={view === item.id} class="nav-item" onclick={() => view = item.id}>
           <span class="nav-icon">{item.icon}</span><span>{item.label}</span>
+          {#if item.id === 'twin'}<span class="nav-pill twin-pill">Diferencial</span>{/if}
           {#if item.id === 'assistant'}<span class="nav-pill">IA</span>{/if}
         </button>
       {/each}
@@ -233,6 +252,7 @@
         <button class="week-control" onclick={() => changeWeek(-1)} aria-label="Semana anterior">‹</button>
         <span class="week-top-label">{weekCaption}</span>
         <button class="week-control" onclick={() => changeWeek(1)} aria-label="Próxima semana">›</button>
+        <button class="theme-toggle" onclick={toggleTheme} aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} title={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}>{theme === 'dark' ? '☼' : '☾'}</button>
         <button class="avatar" onclick={() => view = 'settings'} aria-label="Abrir configurações">{displayName().slice(0, 1).toUpperCase()}</button>
       </div>
     </header>
@@ -250,10 +270,9 @@
           </section>
 
           <section class="stats-grid" aria-label="Resumo da semana">
-            <article class="stat-card stat-lilac"><div class="stat-top"><span class="stat-icon">◷</span><span class="stat-caption">ESTA SEMANA</span></div><div class="stat-value">{minutes(data.metrics.studied_minutes)}</div><div class="stat-foot">tempo registrado <span class="stat-dot">•</span> {data.metrics.sessions} sessões</div><div class="stat-art art-clock">◷</div></article>
-            <article class="stat-card"><div class="stat-top"><span class="stat-icon peach">▤</span><span class="stat-caption">PLANEJADO</span></div><div class="stat-value">{minutes(data.metrics.planned_minutes)}</div><div class="stat-foot">{data.metrics.pending_blocks} blocos por vir</div><div class="stat-art art-lines">〰</div></article>
-            <article class="stat-card"><div class="stat-top"><span class="stat-icon mint">✓</span><span class="stat-caption">BLOCOS CONCLUÍDOS</span></div><div class="stat-value">{data.metrics.done_blocks}<small> blocos</small></div><div class="stat-foot">{data.metrics.postponed_blocks} adiados nesta semana</div><div class="stat-art art-check">✓</div></article>
-            <article class="stat-card stat-progress"><div class="stat-top"><span class="stat-icon blue">↗</span><span class="stat-caption">PLANO × REGISTROS</span></div><div class="stat-value">{completion}<small>%</small></div><div class="progress-track"><span style={`width:${completion}%`}></span></div><div class="stat-foot">comparação de tempo, não de aprendizagem</div></article>
+            <article class="stat-card stat-lilac"><div class="stat-top"><span class="stat-icon">◷</span><span class="stat-caption">SESSÕES & FOCO</span></div><div class="stat-value">{minutes(data.metrics.studied_minutes)}</div><div class="stat-foot">{data.metrics.sessions} sessões <span class="stat-dot">·</span> foco autoavaliado {averageFocus}/5</div><div class="stat-ring focus-ring" style={`--fill:${focusFill}%`}><span>{averageFocus}</span><small>/5</small></div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon peach">▤</span><span class="stat-caption">PLANEJADO</span></div><div class="stat-value">{minutes(data.metrics.planned_minutes)}</div><div class="stat-foot">{minutes(data.metrics.studied_minutes)} registrados nesta semana</div><div class="stat-ring plan-ring" style={`--fill:${completion}%`}><span>{completion}%</span></div></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon mint">✓</span><span class="stat-caption">RITMO DOS BLOCOS</span></div><div class="stat-value">{data.metrics.done_blocks}<small> / {totalBlocks}</small></div><div class="stat-foot">blocos concluídos <span class="stat-dot">·</span> {data.metrics.postponed_blocks} adiados</div><div class="stat-ring done-ring" style={`--fill:${blockCompletion}%`}><span>{blockCompletion}%</span></div></article>
           </section>
 
           <section class="home-columns">
@@ -267,18 +286,18 @@
               <div class="panel-footer"><span class="footer-check">✓</span> Planeje com flexibilidade. Você pode ajustar seus blocos a qualquer momento.</div>
             </article>
 
-            <article class="panel week-panel">
-              <div class="panel-heading"><div><div class="eyebrow">ACOMPANHAMENTO</div><h2>Ritmo da semana</h2></div><button class="more-button" onclick={() => view = 'performance'} aria-label="Ver desempenho">···</button></div>
-              <div class="week-chart" aria-label="Sessões registradas por dia">
-                {#each weekDays as day}
-                  {@const count = day.sessions.length}
-                  {@const height = Math.max(8, Math.min(100, count * 28))}
-                  <div class="chart-day"><div class="bar-zone"><div class:bar-today={dateIsToday(day.key)} class="chart-bar" style={`height:${height}%`}><span>{count || ''}</span></div></div><span class:today-day={dateIsToday(day.key)}>{dateLabel(day.date, { weekday: 'narrow' })}</span></div>
-                {/each}
+            <article class="panel week-panel twin-dashboard">
+              <div class="panel-heading"><div><div class="eyebrow">PADRÕES & SIMULAÇÃO</div><h2>Seu Gêmeo Digital</h2></div><button class="text-button" onclick={() => view = 'twin'}>Explorar <span>→</span></button></div>
+              <div class="twin-dashboard-body">
+                <div class="twin-network" aria-hidden="true">
+                  <svg viewBox="0 0 260 220" role="presentation">
+                    <defs><radialGradient id="nodeGlow"><stop stop-color="#d7fbff"/><stop offset="1" stop-color="#9f7cff"/></radialGradient><linearGradient id="lineGlow"><stop stop-color="#59d8ef" stop-opacity=".55"/><stop offset=".55" stop-color="#7e83ef" stop-opacity=".8"/><stop offset="1" stop-color="#ca78ff" stop-opacity=".6"/></linearGradient><filter id="softGlow"><feGaussianBlur stdDeviation="3.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+                    <g class="network-lines"><path d="M43 111 77 57 124 38 167 58 209 92 194 144 149 177 99 164 57 145 43 111 124 38 149 177 77 57 194 144 57 145 167 58 99 164 209 92 43 111 167 58 149 177 77 57 209 92 99 164 194 144 57 145 124 38"/><path d="m77 57 47 73 43-72M43 111l81 19 85-38m-152 53 67-34 45 66"/></g>
+                    <g class="network-nodes" filter="url(#softGlow)"><circle cx="43" cy="111" r="4"/><circle cx="77" cy="57" r="4"/><circle cx="124" cy="38" r="4.5"/><circle cx="167" cy="58" r="4"/><circle cx="209" cy="92" r="4"/><circle cx="194" cy="144" r="4.5"/><circle cx="149" cy="177" r="4"/><circle cx="99" cy="164" r="4.5"/><circle cx="57" cy="145" r="3.5"/><circle cx="124" cy="130" r="5"/><circle cx="77" cy="104" r="3"/><circle cx="169" cy="112" r="3.5"/><circle cx="108" cy="84" r="3"/></g>
+                  </svg>
+                </div>
+                <div class="twin-highlight"><span class="eyebrow">{data.insights[0]?.kind === 'fact' ? 'OBSERVAÇÃO DOS REGISTROS' : 'SEU PRÓXIMO PASSO'}</span><strong>{data.insights[0]?.title || 'Sua rotina está começando'}</strong><p>{data.insights[0]?.text || 'Registre sessões para começar a visualizar padrões da sua semana.'}</p><div class="twin-data-foot"><span class="signal-dot"></span>{data.metrics.sessions} sessões analisadas nesta semana</div><button class="button button-ghost twin-action" onclick={() => view = 'twin'}>Ver padrões e simular mudança <span>→</span></button></div>
               </div>
-              <div class="chart-legend"><span class="legend-dot"></span> Sessões registradas <span class="chart-total">{data.metrics.sessions} nesta semana</span></div>
-              <div class="subject-mini-list">{#each subjectsSorted.slice(0, 3) as subject}<div class="subject-mini"><span class="subject-dot" style={`--subject:${subject.color}`}></span><span>{subject.name}</span><b>{minutes(data.metrics.by_subject[subject.name] || 0)}</b></div>{/each}</div>
-              {#if !data.metrics.sessions}<div class="chart-empty">Quando registrar sessões, seu ritmo aparece aqui.</div>{/if}
             </article>
           </section>
 

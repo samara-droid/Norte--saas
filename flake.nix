@@ -12,11 +12,10 @@
         let pkgs = import nixpkgs { inherit system; };
         in {
           default = pkgs.mkShell {
-            packages = with pkgs; [ go nodejs_22 git ];
+            packages = with pkgs; [ go nodejs_22 git gnumake ];
             shellHook = ''
               echo "SAAs dev shell — Go $(go version | cut -d' ' -f3), Node $(node --version)"
-              echo "Frontend: cd web && npm install && npm run build"
-              echo "Backend:  go run ./cmd/saas --no-browser"
+              echo "Use 'make help' to see the project commands."
             '';
           };
         });

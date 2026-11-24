@@ -6,6 +6,19 @@ Aplicativo local para planejar a semana, registrar sessões de estudo e observar
 
 O servidor escuta somente em `127.0.0.1`, cria `data.db` ao lado do executável e abre o navegador. Não há contas: este é um perfil local compartilhado por quem usa o mesmo arquivo de dados.
 
+## Makefile
+
+Com Go, Node.js 22+, npm e GNU Make disponíveis (ou dentro de `nix develop`):
+
+```sh
+make help
+make run            # compila a interface e inicia o app
+make check          # testes Go + go vet
+make build-windows  # gera saas.exe para Windows amd64
+```
+
+Também há `make build` para a plataforma atual, `make build-linux` e `make frontend`. O binário Windows executado não precisa de Node; o Node só é usado ao compilar a interface.
+
 ### Binário
 
 Execute `saas.exe` no Windows ou `saas` no Linux/macOS. Para parar o servidor, feche a janela do programa/terminal.
@@ -46,6 +59,7 @@ O SQLite usa `modernc.org/sqlite` (Go puro, sem CGO). Para Windows ARM64, troque
 - Montagem sugerida da semana a partir da disponibilidade, horas e prioridades; preserva blocos existentes e evita sobreposição.
 - Registro de sessões com matéria, assunto, tipo, duração e autoavaliação opcional.
 - Painel semanal, distribuição por matéria e indicadores simples explicáveis.
+- Tema claro/escuro, com preferência salva neste navegador.
 - Gêmeo Digital inicial: padrões objetivos de registro, sem alegar domínio do conteúdo.
 - Assistente opcional OpenRouter, com modelo configurável, contexto semanal mínimo e limite local de chamadas.
 - Exportação JSON e exclusão de dados.
