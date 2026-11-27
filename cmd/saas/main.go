@@ -50,7 +50,7 @@ func main() {
 		log.Fatalf("não foi possível abrir %s: %v", address, err)
 	}
 	url := "http://127.0.0.1:" + strconv.Itoa(listener.Addr().(*net.TCPAddr).Port)
-	log.Printf("SAAs disponível em %s (dados: %s)", url, filepath.Join(dir, "data.db"))
+	log.Printf("Norte disponível em %s (contas e sessões: %s)", url, filepath.Join(dir, "data.db"))
 	if !*noBrowser {
 		go func() {
 			time.Sleep(350 * time.Millisecond)

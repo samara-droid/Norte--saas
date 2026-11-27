@@ -2,6 +2,8 @@
 /data.db
 /data.db-shm
 /data.db-wal
+/data.db.users/
+/out/
 /saas
 /saas.exe
 /dist/

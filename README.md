@@ -1,75 +1,73 @@
-# SAAs — rotina de estudos para o ENEM
+# Norte — rotina de estudos
 
-Aplicativo local para planejar a semana, registrar sessões de estudo e observar padrões de organização. Não é banco de questões, simulador ou medidor de aprendizagem.
+O Norte ajuda a planejar a semana, registrar sessões e observar padrões de organização dos estudos. Não é banco de questões, simulador ou medidor de aprendizagem.
 
-## Começar a usar
+## Executar localmente
 
-O servidor escuta somente em `127.0.0.1`, cria `data.db` ao lado do executável e abre o navegador. Não há contas: este é um perfil local compartilhado por quem usa o mesmo arquivo de dados.
-
-## Makefile
-
-Com Go, Node.js 22+, npm e GNU Make disponíveis (ou dentro de `nix develop`):
+Com Go 1.25+, Node.js 22+, npm e GNU Make (ou dentro de `nix develop`):
 
 ```sh
+make run       # compila a interface e inicia o app
+make check     # testes Go + go vet
 make help
-make run            # compila a interface e inicia o app
-make check          # testes Go + go vet
-make build-windows  # gera saas.exe para Windows amd64
 ```
 
-Também há `make build` para a plataforma atual, `make build-linux` e `make frontend`. O binário Windows executado não precisa de Node; o Node só é usado ao compilar a interface.
+O servidor escuta em `127.0.0.1` e abre o navegador. A interface e a API usam caminhos relativos, sem domínio fixo. Por segurança contra DNS rebinding, no modo normal só aceita hosts locais. Atrás de um proxy reverso local, habilite `NORTE_TRUST_LOCAL_PROXY=true` para aceitar o domínio que o proxy encaminha; o servidor continua sem liberar conexões diretas pela rede.
 
-### Binário
+## Contas
 
-Execute `saas.exe` no Windows ou `saas` no Linux/macOS. Para parar o servidor, feche a janela do programa/terminal.
+O cadastro é aberto até o limite global de **50 contas**. Ao atingir o limite, contas existentes continuam podendo entrar, mas novos cadastros são recusados. O valor padrão pode ser alterado com `NORTE_MAX_ACCOUNTS` (de 1 a 1.000.000).
 
-### Desenvolvimento
+Para provisionar uma conta de demonstração, configure as variáveis de ambiente antes do primeiro início:
 
-Com Nix:
+```sh
+export NORTE_DEMO_USERNAME="demo"
+export NORTE_DEMO_PASSWORD="defina-uma-senha-com-12-caracteres-ou-mais"
+make run
+```
+
+Não há credenciais padrão embutidas. A conta de demonstração só é criada quando ambas as variáveis são fornecidas e conta no limite de contas. Use uma senha exclusiva e não a inclua em commits, documentação pública ou logs. O cadastro usa nome de usuário e senha; não há envio nem verificação de e-mail.
+
+## Binários
+
+Os builds vão para `out/`:
+
+```sh
+make build          # plataforma atual, por exemplo out/linux-norte
+make build-linux    # out/linux-norte (amd64)
+make build-windows  # out/windows-norte.exe (amd64)
+```
+
+Para Windows ARM64, use `make build-windows GOARCH=arm64`. Os executáveis incluem o frontend e não precisam de Node.js para rodar. Dados são armazenados junto ao diretório de dados do app; use `--data-dir` para escolher outro local.
+
+## Desenvolvimento
 
 ```sh
 nix develop
-cd web && npm install && npm run build
-cd .. && go run ./cmd/saas
+cd web && npm ci && npm run build
+cd .. && go run ./cmd/saas --no-browser
 ```
 
-Sem Nix, instale Go 1.25+ e Node 22+, e execute os mesmos comandos. O frontend precisa ser buildado antes do backend, pois os arquivos finais ficam embutidos no binário.
+Também é possível usar `go run ./cmd/saas --port 8090 --data-dir ./dados`. O frontend precisa ser compilado antes do backend porque seus arquivos são embutidos no executável.
 
-Opções úteis:
+## Recursos
 
-```sh
-go run ./cmd/saas --no-browser
-go run ./cmd/saas --port 8090 --data-dir ./dados
-```
+- Conta com login, logout e cadastro aberto limitado a 50 contas por padrão.
+- Banco SQLite separado por conta, além do banco de contas e sessões.
+- Perfil, disponibilidade, matérias, agenda semanal e registro de sessões.
+- Prévia de planejamento que só grava após confirmação.
+- Métricas semanais, relatório local e Gêmeo Digital com evidências e simulação sem salvar.
+- Assistente OpenRouter opcional, exportação JSON e exclusão dos dados da conta.
+- Tema claro/escuro e layout responsivo.
 
-## Compilar para Windows
+## Dados e segurança
 
-Faça o build do frontend primeiro (`cd web && npm ci && npm run build`) e, na raiz:
+O banco de contas fica em `data.db`; os bancos individuais ficam em `data.db.users/`. Senhas são armazenadas com PBKDF2, sessões usam tokens aleatórios em cookies `HttpOnly` e os dados de cada conta ficam em arquivos SQLite separados. O banco e a pasta de usuários recebem permissões locais restritas. Faça backups da pasta inteira.
 
-```sh
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o saas.exe ./cmd/saas
-```
+Atrás de um proxy HTTPS, configure `NORTE_TRUST_LOCAL_PROXY=true` e `NORTE_COOKIE_SECURE=true` para aceitar o host encaminhado e marcar o cookie de sessão como `Secure`. O app continua escutando apenas em loopback; o proxy deve conectar-se localmente. O nome do domínio não é fixado no código.
 
-O SQLite usa `modernc.org/sqlite` (Go puro, sem CGO). Para Windows ARM64, troque `GOARCH=amd64` por `GOARCH=arm64`.
+A chave OpenRouter é armazenada sem criptografia no banco individual da conta e nunca retornada pelo bootstrap ou exportação. A exportação informa apenas se há uma chave configurada. Proteja os arquivos de dados e os backups. O assistente envia à OpenRouter a pergunta e um resumo do período selecionado; o uso pode gerar custos conforme o modelo.
 
-## O que já está incluído
+## Ainda não incluído
 
-- Perfil local com objetivo, horas semanais e horários disponíveis por dia.
-- Agenda semanal, criação/edição/exclusão e status de blocos.
-- Montagem sugerida da semana a partir da disponibilidade, horas e prioridades; preserva blocos existentes e evita sobreposição.
-- Registro de sessões com matéria, assunto, tipo, duração e autoavaliação opcional.
-- Painel semanal, distribuição por matéria e indicadores simples explicáveis.
-- Tema claro/escuro, com preferência salva neste navegador.
-- Gêmeo Digital inicial: padrões objetivos de registro, sem alegar domínio do conteúdo.
-- Assistente opcional OpenRouter, com modelo configurável, contexto semanal mínimo e limite local de chamadas.
-- Exportação JSON e exclusão de dados.
-
-## Dados e privacidade
-
-O arquivo `data.db` contém o perfil e os registros. Guarde uma cópia para backup; exporte pela tela de Configurações. A chave OpenRouter é armazenada localmente no banco SQLite e não é enviada ao frontend. Como o arquivo fica junto do programa, proteja a pasta e o dispositivo; a chave não é criptografada pelo aplicativo. A exportação omite a chave.
-
-O assistente só funciona com internet e envia a pergunta junto de um resumo agregado da semana para a OpenRouter. Não envia observações pessoais nem o histórico completo de mensagens. O uso pode gerar custos de acordo com o modelo e a conta da OpenRouter.
-
-## Fora do MVP
-
-Login/contas, sincronização na nuvem, notificações, mapa de oportunidades educacionais, radar avançado e relatórios compartilháveis. O aplicativo funciona sem configurar IA.
+Hospedagem, domínio, recuperação de senha, verificação de e-mail, gerenciamento de contas, sincronização em nuvem e vídeo de demonstração. Para publicar, será necessário configurar HTTPS/proxy, variáveis de ambiente e uma conta de teste sem compartilhar segredos no repositório.

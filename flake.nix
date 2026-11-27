@@ -1,5 +1,5 @@
 {
-  description = "Ambiente de desenvolvimento do SAAs";
+  description = "Ambiente de desenvolvimento do Norte";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -14,7 +14,7 @@
           default = pkgs.mkShell {
             packages = with pkgs; [ go nodejs_22 git gnumake ];
             shellHook = ''
-              echo "SAAs dev shell — Go $(go version | cut -d' ' -f3), Node $(node --version)"
+              echo "Norte dev shell — Go $(go version | cut -d' ' -f3), Node $(node --version)"
               echo "Use 'make help' to see the project commands."
             '';
           };
