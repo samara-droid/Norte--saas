@@ -331,9 +331,9 @@
       <p class="auth-description">{authMode === 'login' ? 'Entre para acessar seu planejamento e seus registros.' : 'Comece seu espaço pessoal enquanto houver vagas disponíveis.'}</p>
       <form class="auth-form" onsubmit={submitAuth}>
         <label class="field"><span>Nome de usuário</span><input bind:value={authUsername} autocomplete="username" required minlength="3" maxlength="32" placeholder="seu.usuario" /></label>
-        <label class="field"><span>Senha</span><input type="password" bind:value={authPassword} autocomplete={authMode === 'login' ? 'current-password' : 'new-password'} required minlength="12" maxlength="256" placeholder="Pelo menos 12 caracteres" /></label>
+        <label class="field"><span>Senha</span><input type="password" bind:value={authPassword} autocomplete={authMode === 'login' ? 'current-password' : 'new-password'} required minlength="6" maxlength="256" placeholder="Pelo menos 6 caracteres" /></label>
         {#if authMode === 'register'}
-          <label class="field"><span>Repita a senha</span><input type="password" bind:value={authPasswordAgain} autocomplete="new-password" required minlength="12" maxlength="256" placeholder="Digite a senha novamente" /></label>
+          <label class="field"><span>Repita a senha</span><input type="password" bind:value={authPasswordAgain} autocomplete="new-password" required minlength="6" maxlength="256" placeholder="Digite a senha novamente" /></label>
         {/if}
         {#if authError}<p class="auth-error" role="alert">{authError}</p>{/if}
         <button class="button button-primary auth-submit" type="submit" disabled={authBusy}>{authBusy ? 'Aguarde…' : authMode === 'login' ? 'Entrar' : 'Criar conta'}</button>

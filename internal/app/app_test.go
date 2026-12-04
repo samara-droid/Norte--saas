@@ -132,6 +132,24 @@ func TestOpenAccountsLoginAndDataIsolation(t *testing.T) {
 	}
 }
 
+func TestRegisterAcceptsSixCharacterPassword(t *testing.T) {
+	application := testApp(t)
+
+	short := requestJSONWithCookie(t, application, http.MethodPost, "/api/auth/register", authPayload{
+		Username: "short-password", Password: "abcde",
+	}, nil, "127.0.0.1:8080", "")
+	if short.Code != http.StatusBadRequest {
+		t.Fatalf("senha com menos de 6 caracteres deveria ser rejeitada: %d %s", short.Code, short.Body.String())
+	}
+
+	minimum := requestJSONWithCookie(t, application, http.MethodPost, "/api/auth/register", authPayload{
+		Username: "minimum-password", Password: "abcdef",
+	}, nil, "127.0.0.1:8080", "")
+	if minimum.Code != http.StatusCreated {
+		t.Fatalf("senha com 6 caracteres deveria ser aceita: %d %s", minimum.Code, minimum.Body.String())
+	}
+}
+
 func TestProtectedAPIRequiresLoginAndRejectsCrossOrigin(t *testing.T) {
 	application := testApp(t)
 	t.Setenv("NORTE_TRUST_LOCAL_PROXY", "true")

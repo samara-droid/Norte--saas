@@ -287,8 +287,8 @@ func normalizeUsername(username string) (string, error) {
 }
 
 func hashPassword(password string) (string, error) {
-	if len(password) < 12 || len(password) > 256 {
-		return "", errors.New("a senha deve ter entre 12 e 256 caracteres")
+	if len(password) < 6 || len(password) > 256 {
+		return "", errors.New("a senha deve ter entre 6 e 256 caracteres")
 	}
 	salt := make([]byte, 16)
 	if _, err := rand.Read(salt); err != nil {

@@ -22,7 +22,7 @@ Para provisionar uma conta de demonstração, configure as variáveis de ambient
 
 ```sh
 export NORTE_DEMO_USERNAME="demo"
-export NORTE_DEMO_PASSWORD="defina-uma-senha-com-12-caracteres-ou-mais"
+export NORTE_DEMO_PASSWORD="defina-uma-senha-com-6-caracteres-ou-mais"
 make run
 ```
 
@@ -35,6 +35,7 @@ Os builds vão para `out/`:
 ```sh
 make build          # plataforma atual, por exemplo out/linux-norte
 make build-linux    # out/linux-norte (amd64)
+make build-linux-arm64 # out/linux-norte-arm64 (ARM64)
 make build-windows  # out/windows-norte.exe (amd64)
 ```
 

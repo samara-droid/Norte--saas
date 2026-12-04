@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+    <meta name="description" content="Baixe o Norte, veja o que já está pronto e conheça as próximas melhorias do planejador local de estudos.">
+  <title>Baixar o Norte — planejador de estudos</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #eef2ff;
+      background: #101522;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --muted: #a7b0c5;
+      --line: #2b3448;
+      --accent: #b7a5ff;
+      --panel: #192133;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    a { color: inherit; }
+    .wrap { width: min(940px, calc(100% - 36px)); margin: 0 auto; }
+    header { padding: 58px 0 42px; }
+    .brand { color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 680px; margin: 16px 0; font-size: clamp(36px, 7vw, 60px); line-height: 1.04; letter-spacing: -.045em; }
+    .intro { max-width: 620px; color: var(--muted); font-size: 18px; line-height: 1.65; }
+    main { padding-bottom: 60px; }
+    section { margin: 24px 0; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+    h2 { margin: 0 0 8px; font-size: 21px; }
+    p { color: var(--muted); line-height: 1.65; }
+    .downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 20px; }
+    .download { display: block; padding: 17px; border: 1px solid #454064; border-radius: 12px; background: #22213a; text-decoration: none; transition: border-color .2s, transform .2s; }
+    .download:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .download strong, .download span { display: block; }
+    .download strong { margin-bottom: 5px; }
+    .download span { color: var(--muted); font-size: 13px; }
+    ol { padding-left: 22px; color: var(--muted); line-height: 1.8; }
+    code { padding: 2px 6px; border-radius: 5px; background: #101522; color: #d7ceff; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .92em; }
+    .note { padding: 14px 16px; border-left: 3px solid #e8b774; border-radius: 7px; background: #29251f; color: #e8d4b8; font-size: 14px; line-height: 1.6; }
+    footer { padding: 0 0 30px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 560px) {
+      header { padding-top: 38px; }
+      section { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="brand">Norte · rotina de estudos</div>
+    <h1>Planeje seus estudos, no seu computador.</h1>
+    <p class="intro">Baixe o executável adequado para o seu sistema. O Norte abre no navegador e guarda os dados localmente na pasta do programa.</p>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="download-title">
+      <h2 id="download-title">1. Baixe o executável</h2>
+      <p>Escolha de acordo com o sistema e o processador do seu computador:</p>
+      <div class="downloads">
+        <a class="download" href="out/windows-norte.exe" download="windows-norte.exe">
+          <strong>Windows · x64</strong>
+          <span>Executável para Windows de 64 bits</span>
+        </a>
+        <a class="download" href="out/linux-norte" download="linux-norte">
+          <strong>Linux · x86_64 (amd64)</strong>
+          <span>Para a maioria dos computadores Linux</span>
+        </a>
+        <a class="download" href="out/linux-norte-arm64" download="linux-norte-arm64">
+          <strong>Linux · ARM64</strong>
+          <span>Para computadores Linux com processador ARM de 64 bits</span>
+        </a>
+      </div>
+    </section>
+
+    <section aria-labelledby="use-title">
+      <h2 id="use-title">2. Inicie o Norte</h2>
+      <p><strong>No Linux:</strong> abra um terminal na pasta onde baixou o arquivo e execute:</p>
+      <ol>
+        <li>Dê permissão de execução: <code>chmod +x linux-norte</code> (ou <code>linux-norte-arm64</code>).</li>
+        <li>Inicie o programa: <code>./linux-norte</code> (ou <code>./linux-norte-arm64</code>).</li>
+      </ol>
+      <p><strong>No Windows:</strong> abra <code>windows-norte.exe</code>. Se aparecer um aviso do sistema, confirme apenas se obteve o ficheiro de uma fonte em que confia.</p>
+      <p>O navegador deverá abrir automaticamente. Caso não abra, acesse <code>http://127.0.0.1:8080</code>. Crie uma conta ou entre na sua conta para começar. Para encerrar, feche a janela do programa ou pressione <code>Ctrl+C</code> no terminal.</p>
+    </section>
+
+    <section aria-labelledby="status-title">
+      <h2 id="status-title">O que já está pronto</h2>
+      <p>O Norte já permite criar uma conta, organizar uma agenda semanal, registrar sessões de estudo e acompanhar um resumo da rotina. Também inclui prévia de planejamento com confirmação, sessões vinculadas a blocos, exportação e exclusão dos dados e um assistente opcional com OpenRouter.</p>
+      <h2>Em construção</h2>
+      <p>As próximas melhorias previstas incluem análises de rotina com evidências de várias semanas, recomendações mais detalhadas nos relatórios, contexto mais preciso para o assistente e uma rodada de testes de usabilidade e acessibilidade.</p>
+    </section>
+
+    <section aria-labelledby="source-title">
+      <h2 id="source-title">Código-fonte</h2>
+      <p>Para consultar o projeto, incluindo o README e o histórico Git:</p>
+      <a class="download" href="norte-source.zip" download="norte-source.zip">
+        <strong>Baixar o código-fonte (.zip)</strong>
+        <span>Inclui o repositório e seu histórico</span>
+      </a>
+    </section>
+
+    <section aria-labelledby="data-title">
+      <h2 id="data-title">Seus dados ficam no dispositivo</h2>
+      <p>O Norte funciona localmente e não precisa de Node.js para ser executado. Os dados são guardados junto ao executável; mantenha essa pasta e os seus backups privados.</p>
+      <p class="note"><strong>Ao publicar esta página:</strong> disponibilize somente os executáveis nos links acima. Não publique a pasta <code>out/</code> inteira: ela pode conter bancos de dados locais, incluindo dados de contas.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">Norte — planejador local de estudos. O programa escuta apenas neste computador.</footer>
+</body>
+</html>
